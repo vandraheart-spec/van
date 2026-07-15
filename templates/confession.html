@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>For {{ her_name }}</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    min-height: 100vh;
+    height: 100%;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ffdde1, #ee9ca7);
+    font-family: 'Georgia', serif;
+    overflow: hidden;
+    position: relative;
+    padding: 20px;
+  }
+  .card {
+    background: rgba(255,255,255,0.9);
+    padding: 40px;
+    border-radius: 20px;
+    max-width: 480px;
+    width: 90%;
+    max-height: 85vh;
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+    z-index: 2;
+    animation: fadeIn 1s ease;
+  }
+  h1 {
+    color: #d1477a;
+    font-size: 1.8em;
+    margin: 0 0 10px 0;
+    flex-shrink: 0;
+  }
+  #intro {
+    flex-shrink: 0;
+  }
+  .message-scroll {
+    overflow-y: auto;
+    flex: 1;
+    min-height: 0;
+    padding: 0 6px;
+  }
+  #message {
+    white-space: pre-line;
+    color: #444;
+    line-height: 1.7;
+    font-size: 1.05em;
+    display: none;
+    animation: fadeIn 0.6s ease;
+  }
+  .message-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .message-scroll::-webkit-scrollbar-thumb {
+    background: #eab8c8;
+    border-radius: 10px;
+  }
+  .progress {
+    display: none;
+    font-size: 0.8em;
+    color: #b5779a;
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  button {
+    margin-top: 20px;
+    padding: 12px 28px;
+    font-size: 1em;
+    border: none;
+    border-radius: 30px;
+    background: #d1477a;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+    flex-shrink: 0;
+  }
+  button:hover {
+    background: #b8335f;
+    transform: scale(1.05);
+  }
+  .signature {
+    margin-top: 16px;
+    font-style: italic;
+    color: #888;
+    display: none;
+    flex-shrink: 0;
+  }
+  .heart {
+    position: absolute;
+    bottom: -50px;
+    color: #ff6f91;
+    opacity: 0.8;
+    animation: float 6s linear infinite;
+    z-index: 1;
+  }
+  @keyframes float {
+    0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+    100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <h1>Hi {{ her_name }} 💌</h1>
+  <p id="intro">I have something I've been wanting to tell you...</p>
+  <div class="progress" id="progress"></div>
+  <div class="message-scroll">
+    <div id="message"></div>
+  </div>
+  <div class="signature">— {{ your_name }}</div>
+  <button id="actionBtn" onclick="next()">Read it</button>
+</div>
+
+<script>
+  const messages = {{ messages_json | safe }};
+  let index = -1;
+
+  const introEl = document.getElementById('intro');
+  const progressEl = document.getElementById('progress');
+  const messageEl = document.getElementById('message');
+  const signatureEl = document.querySelector('.signature');
+  const btnEl = document.getElementById('actionBtn');
+  const scrollEl = document.querySelector('.message-scroll');
+
+  function next() {
+    index++;
+
+    if (index === 0) {
+      introEl.style.display = 'none';
+      messageEl.style.display = 'block';
+      progressEl.style.display = 'block';
+    }
+
+    if (index < messages.length) {
+      messageEl.style.animation = 'none';
+      void messageEl.offsetWidth; // restart animation
+      messageEl.style.animation = 'fadeIn 0.6s ease';
+      messageEl.textContent = messages[index];
+      scrollEl.scrollTop = 0;
+      progressEl.textContent = (index + 1) + ' / ' + messages.length;
+      btnEl.textContent = (index === messages.length - 1) ? 'Show more' : 'Next';
+    }
+
+    if (index >= messages.length - 1) {
+      btnEl.style.display = (index === messages.length - 1) ? 'inline-block' : 'none';
+    }
+
+    if (index === messages.length) {
+      progressEl.style.display = 'none';
+      signatureEl.style.display = 'block';
+      btnEl.style.display = 'none';
+    }
+  }
+
+  // floating hearts background
+  function spawnHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.textContent = '❤';
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.fontSize = (14 + Math.random() * 20) + 'px';
+    heart.style.animationDuration = (4 + Math.random() * 4) + 's';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 8000);
+  }
+  setInterval(spawnHeart, 400);
+</script>
+
+</body>
+</html>
